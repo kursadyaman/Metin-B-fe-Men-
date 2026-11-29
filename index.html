@@ -197,4 +197,726 @@
     .category-header span:last-child {
       min-width: 76px;
       text-align: center;
-      border-inline-start: 1px solid rgba(255, 255, 255, 0.
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.35);
+      padding-inline-start: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    .item-row:nth-child(odd) {
+      background-color: #f8fafc;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row.sold-out {
+      opacity: 0.6;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .item-row.sold-out .item-name {
+      text-decoration: line-through;
+    }
+
+    .sold-out-badge {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .item-price {
+      min-width: 70px;
+      text-align: end;
+      font-weight: 700;
+      color: #a62626;
+      white-space: nowrap;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-inline-start: 1px solid #e2e8f0;
+      padding-inline-start: 8px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #16243d;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .footer-brand {
+      background-color: #a62626;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 6px 12px;
+    }
+
+    .footer-note {
+      background-color: #16243d;
+      color: #ffffff;
+      font-size: 12px;
+      font-style: italic;
+      padding: 8px 12px;
+    }
+
+    .summary-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #16243d;
+      color: #ffffff;
+      border-top: 2px solid #a62626;
+      padding: 10px 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-bar.visible {
+      display: flex;
+    }
+
+    .summary-text {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .summary-total {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-inline-start: 6px;
+    }
+
+    .clear-btn {
+      background: #a62626;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="lang-bar">
+        <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="ar">AR</button>
+      </div>
+      <h1>METİN BÜFE</h1>
+    </div>
+
+    <div id="sub-header" class="sub-header">MENÜ &bull; FİYAT LİSTESİ</div>
+
+    <div id="sticky-controls" class="sticky-controls">
+      <div class="search-row">
+        <input id="search-input" class="search-input" type="search" placeholder="Ürün veya kategori ara..." />
+      </div>
+      <div id="filter-bar" class="filter-bar"></div>
+    </div>
+
+    <div id="status" class="status-msg" style="display: none;"></div>
+    <div id="menu-grid" class="menu-grid">
+      <div id="col-left" class="column"></div>
+      <div id="col-right" class="column"></div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-brand">METİN BÜFE</div>
+      <div id="footer-note" class="footer-note">Sıcak, Samimi ve Lezzetli &bull; Fiyatlarımıza KDV dahildir.</div>
+    </div>
+  </div>
+
+  <div id="summary-bar" class="summary-bar">
+    <div>
+      <span id="summary-label" class="summary-text">Seçilen (0):</span>
+      <span id="summary-total" class="summary-total">0 ₺</span>
+    </div>
+    <button id="clear-btn" type="button" class="clear-btn">Temizle</button>
+  </div>
+
+  <script>
+    (function () {
+      const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSh0p7ItLxnTVmZfnfKvHN4h2RwOSMd-XDqHk8w1bhIoIIUugzZZboCKuWl-2jS6zH8scW54ylC-XH9/pub?output=csv";
+
+      const UI_TEXT = {
+        tr: {
+          subHeader: "MENÜ • FİYAT LİSTESİ",
+          searchPlaceholder: "Ürün veya kategori ara...",
+          all: "Tümü",
+          priceCol: "FİYAT",
+          noResults: "Aramanıza uygun ürün bulunamadı.",
+          soldOut: "Tükendi",
+          selected: "Seçilen",
+          clear: "Temizle",
+          footerNote: "Sıcak, Samimi ve Lezzetli • Fiyatlarımıza KDV dahildir."
+        },
+        en: {
+          subHeader: "MENU • PRICE LIST",
+          searchPlaceholder: "Search item or category...",
+          all: "All",
+          priceCol: "PRICE",
+          noResults: "No matching items found.",
+          soldOut: "Sold Out",
+          selected: "Selected",
+          clear: "Clear",
+          footerNote: "Warm, Friendly & Tasty • VAT is included in prices."
+        },
+        de: {
+          subHeader: "MENÜ • PREISLISTE",
+          searchPlaceholder: "Produkt oder Kategorie suchen...",
+          all: "Alle",
+          priceCol: "PREIS",
+          noResults: "Keine passenden Artikel gefunden.",
+          soldOut: "Ausverkauft",
+          selected: "Ausgewählt",
+          clear: "Löschen",
+          footerNote: "Warm, Herzlich & Lecker • Alle Preise inkl. MwSt."
+        },
+        ar: {
+          subHeader: "MENU • PRICE LIST (AR)",
+          searchPlaceholder: "Search...",
+          all: "All",
+          priceCol: "PRICE",
+          noResults: "No matching items found.",
+          soldOut: "Sold Out",
+          selected: "Selected",
+          clear: "Clear",
+          footerNote: "Warm, Friendly & Tasty • VAT is included in prices."
+        }
+      };
+
+      const FALLBACK_ROWS = [
+        ["Kategori", "Urun", "Fiyat", "Aktif", "Kategori_EN", "Kategori_DE", "Kategori_AR", "Urun_EN", "Urun_DE", "Urun_AR"],
+        ["TOSTLAR", "Kaşarlı", "100", "EVET", "TOASTS", "TOASTS", "TOASTS", "Kashar Cheese", "Kaschar-Käse", "Kashar Cheese"],
+        ["TOSTLAR", "Sucuk Kaşar", "150", "EVET", "TOASTS", "TOASTS", "TOASTS", "Turkish Sausage & Kashar", "Sucuk & Kaschar", "Turkish Sausage & Kashar"],
+        ["TOSTLAR", "Kavurma Kaşar", "220", "EVET", "TOASTS", "TOASTS", "TOASTS", "Roasted Beef & Kashar", "Kavurma & Kaschar", "Roasted Beef & Kashar"],
+        ["TOSTLAR", "Beyaz Peynir Domates", "130", "EVET", "TOASTS", "TOASTS", "TOASTS", "White Cheese & Tomato", "Weißkäse & Tomate", "White Cheese & Tomato"],
+        ["SOĞUK SANDVİÇLER", "Beyaz Peynir Domates", "120", "EVET", "COLD SANDWICHES", "KALTE SANDWICHES", "COLD SANDWICHES", "White Cheese & Tomato", "Weißkäse & Tomate", "White Cheese & Tomato"],
+        ["SOĞUK SANDVİÇLER", "Kahvaltılık Sandviç", "170", "EVET", "COLD SANDWICHES", "KALTE SANDWICHES", "COLD SANDWICHES", "Breakfast Sandwich", "Frühstücks-Sandwich", "Breakfast Sandwich"],
+        ["SOĞUK SANDVİÇLER", "Kaşar Salam", "140", "EVET", "COLD SANDWICHES", "KALTE SANDWICHES", "COLD SANDWICHES", "Kashar & Salami", "Kaschar & Salami", "Kashar & Salami"],
+        ["SOĞUK SANDVİÇLER", "Kaşar", "100", "EVET", "COLD SANDWICHES", "KALTE SANDWICHES", "COLD SANDWICHES", "Kashar Cheese", "Kaschar-Käse", "Kashar Cheese"],
+        ["ANA YEMEKLER", "Günün Çorbası", "100", "EVET", "MAIN COURSES", "HAUPTGERICHTE", "MAIN COURSES", "Soup of the Day", "Tagessuppe", "Soup of the Day"],
+        ["ANA YEMEKLER", "Günün Yemeği", "150", "EVET", "MAIN COURSES", "HAUPTGERICHTE", "MAIN COURSES", "Dish of the Day", "Tagesgericht", "Dish of the Day"],
+        ["ANA YEMEKLER", "Pilav/Makarna", "100", "EVET", "MAIN COURSES", "HAUPTGERICHTE", "MAIN COURSES", "Rice / Pasta", "Reis / Nudeln", "Rice / Pasta"],
+        ["KAHVALTI", "Kahvaltı Tabağı", "300", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Breakfast Plate", "Frühstücksteller", "Breakfast Plate"],
+        ["KAHVALTI", "Sade Yumurta", "150", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Plain Egg", "Spiegelei / Ei pur", "Plain Egg"],
+        ["KAHVALTI", "Sucuklu Yumurta", "180", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Egg with Sausage", "Ei mit Sucuk", "Egg with Sausage"],
+        ["KAHVALTI", "Peynirli Yumurta", "180", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Egg with Cheese", "Ei mit Käse", "Egg with Cheese"],
+        ["KAHVALTI", "Kaşarlı Yumurta", "180", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Egg with Kashar", "Ei mit Kaschar", "Egg with Kashar"],
+        ["KAHVALTI", "Kavurmalı Yumurta", "230", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Egg with Kavurma", "Ei mit Kavurma", "Egg with Kavurma"],
+        ["KAHVALTI", "Haşlanmış Yumurta", "25", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Boiled Egg", "Gekochtes Ei", "Boiled Egg"],
+        ["KAHVALTI", "Söğüş Tabağı", "50", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Fresh Greens Plate", "Rohkostteller", "Fresh Greens Plate"],
+        ["KAHVALTI", "Sade Omlet", "150", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Plain Omelette", "Natur-Omelett", "Plain Omelette"],
+        ["KAHVALTI", "Sucuklu Omlet", "200", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Sausage Omelette", "Sucuk-Omelett", "Sausage Omelette"],
+        ["KAHVALTI", "Kaşarlı Omlet", "200", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Kashar Omelette", "Kaschar-Omelett", "Kashar Omelette"],
+        ["KAHVALTI", "Peynirli Omlet", "200", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Cheese Omelette", "Käse-Omelett", "Cheese Omelette"],
+        ["KAHVALTI", "Kavurmalı Omlet", "250", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Kavurma Omelette", "Kavurma-Omelett", "Kavurma Omelette"],
+        ["KAHVALTI", "Muhlama", "180", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Muhlama", "Muhlama", "Muhlama"],
+        ["KAHVALTI", "Açma/Poğaça/Simit", "35", "EVET", "BREAKFAST", "FRÜHSTÜCK", "BREAKFAST", "Açma / Poğaça / Simit", "Açma / Poğaça / Simit", "Açma / Poğaça / Simit"],
+        ["MENEMENLER", "Sade", "160", "EVET", "MENEMEN", "MENEMEN", "MENEMEN", "Plain", "Pur", "Plain"],
+        ["MENEMENLER", "Sucuklu", "200", "EVET", "MENEMEN", "MENEMEN", "MENEMEN", "With Sausage", "Mit Sucuk", "With Sausage"],
+        ["MENEMENLER", "Kaşarlı", "200", "EVET", "MENEMEN", "MENEMEN", "MENEMEN", "With Kashar", "Mit Kaschar", "With Kashar"],
+        ["MENEMENLER", "Kavurmalı", "250", "EVET", "MENEMEN", "MENEMEN", "MENEMEN", "With Kavurma", "Mit Kavurma", "With Kavurma"],
+        ["MENEMENLER", "Karışık (Sucuk&Kaşar)", "250", "EVET", "MENEMEN", "MENEMEN", "MENEMEN", "Mixed (Sausage & Kashar)", "Gemischt (Sucuk & Kaschar)", "Mixed (Sausage & Kashar)"],
+        ["SANDVİÇLER", "Ciğer", "220", "EVET", "SANDWICHES", "SANDWICHES", "SANDWICHES", "Liver Sandwich", "Leber-Sandwich", "Liver Sandwich"],
+        ["SANDVİÇLER", "Tavuk", "160", "EVET", "SANDWICHES", "SANDWICHES", "SANDWICHES", "Chicken Sandwich", "Hähnchen-Sandwich", "Chicken Sandwich"],
+        ["SANDVİÇLER", "Sosis", "160", "EVET", "SANDWICHES", "SANDWICHES", "SANDWICHES", "Sausage Sandwich", "Würstchen-Sandwich", "Sausage Sandwich"],
+        ["SANDVİÇLER", "Kızartma", "160", "EVET", "SANDWICHES", "SANDWICHES", "SANDWICHES", "Fried Vegetables Sandwich", "Gemüse-Sandwich", "Fried Vegetables Sandwich"],
+        ["MEZELER", "Acı Ezme (100 Gr.)", "60", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Spicy Tomato Paste (100g)", "Scharfes Paprika-Püree (100g)", "Spicy Tomato Paste (100g)"],
+        ["MEZELER", "Arnavut Ciğer (Porsiyon)", "300", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Albanian Liver (Portion)", "Albanische Leber (Portion)", "Albanian Liver (Portion)"],
+        ["MEZELER", "Havuç Tarator (100 Gr.)", "60", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Carrot Tarator (100g)", "Karotten-Tarator (100g)", "Carrot Tarator (100g)"],
+        ["MEZELER", "Karışık Kızartma (Porsiyon)", "200", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Mixed Fried Plate (Portion)", "Gemischte Frittierte (Portion)", "Mixed Fried Plate (Portion)"],
+        ["MEZELER", "Kısır (Porsiyon)", "100", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Bulgur Salad (Portion)", "Bulgursalat (Portion)", "Bulgur Salad (Portion)"],
+        ["MEZELER", "Makarna Salatası (Porsiyon)", "100", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Pasta Salad (Portion)", "Nudelsalat (Portion)", "Pasta Salad (Portion)"],
+        ["MEZELER", "Mercimek Köfte (Tane)", "30", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Lentil Patties (Piece)", "Linsenbällchen (Stück)", "Lentil Patties (Piece)"],
+        ["MEZELER", "Rus Salatası (100 Gr.)", "60", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Russian Salad (100g)", "Russischer Salat (100g)", "Russian Salad (100g)"],
+        ["MEZELER", "Sarma (Porsiyon)", "200", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Stuffed Grape Leaves (Portion)", "Gefüllte Weinblätter (Portion)", "Stuffed Grape Leaves (Portion)"],
+        ["MEZELER", "Sarma Yarım P.", "100", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Stuffed Leaves (Half P.)", "Gefüllte Blätter (Halbe P.)", "Stuffed Leaves (Half P.)"],
+        ["MEZELER", "Semizotu (Yoğurtlu / Sade) (100 Gr.)", "60", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Purslane (100g)", "Portulak (100g)", "Purslane (100g)"],
+        ["MEZELER", "Sosis Sote (Porsiyon)", "200", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Sautéed Sausage (Portion)", "Gebratene Würstchen (Portion)", "Sautéed Sausage (Portion)"],
+        ["MEZELER", "Şalgamlı Kuskus Salatası", "100", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Couscous Salad", "Couscoussalat", "Couscous Salad"],
+        ["MEZELER", "Tavuk Sote (Porsiyon)", "200", "EVET", "APPETIZERS", "VORSPEISEN", "APPETIZERS", "Sautéed Chicken (Portion)", "Hähnchen-Pfanne (Portion)", "Sautéed Chicken (Portion)"],
+        ["SICAK İÇECEKLER", "Çay", "30", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Turkish Tea", "Türkischer Tee", "Turkish Tea"],
+        ["SICAK İÇECEKLER", "Oralet", "35", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Fruit Powder Drink", "Fruchtgetränk", "Fruit Powder Drink"],
+        ["SICAK İÇECEKLER", "Türk Kahvesi", "90", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Turkish Coffee", "Türkischer Kaffee", "Turkish Coffee"],
+        ["SICAK İÇECEKLER", "Filtre Kahve", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Filter Coffee", "Filterkaffee", "Filter Coffee"],
+        ["SICAK İÇECEKLER", "Americano", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Americano", "Americano", "Americano"],
+        ["SICAK İÇECEKLER", "Espresso", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Espresso", "Espresso", "Espresso"],
+        ["SICAK İÇECEKLER", "Latte", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Latte", "Latte", "Latte"],
+        ["SICAK İÇECEKLER", "Sıcak Çikolata", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Hot Chocolate", "Heiße Schokolade", "Hot Chocolate"],
+        ["SICAK İÇECEKLER", "Sahlep", "100", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Salep", "Salep", "Salep"],
+        ["SICAK İÇECEKLER", "Bitki Çayı", "150", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Herbal Tea", "Kräutertee", "Herbal Tea"],
+        ["SICAK İÇECEKLER", "Nescafe", "60", "EVET", "HOT DRINKS", "HEISSGETRÄNKE", "HOT DRINKS", "Instant Coffee", "Löslicher Kaffee", "Instant Coffee"],
+        ["SOĞUK İÇECEKLER", "Büyük Ayran", "45", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Large Ayran", "Großer Ayran", "Large Ayran"],
+        ["SOĞUK İÇECEKLER", "Şişe Ayran", "60", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Bottled Ayran", "Ayran in Flasche", "Bottled Ayran"],
+        ["SOĞUK İÇECEKLER", "Ice Tea", "70", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Ice Tea", "Eistee", "Ice Tea"],
+        ["SOĞUK İÇECEKLER", "Kola", "70", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Cola", "Cola", "Cola"],
+        ["SOĞUK İÇECEKLER", "Limonata", "70", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Lemonade", "Limonade", "Lemonade"],
+        ["SOĞUK İÇECEKLER", "Meyve Suyu", "70", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Fruit Juice", "Fruchtsaft", "Fruit Juice"],
+        ["SOĞUK İÇECEKLER", "Gazoz", "60", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Soda Pop", "Limonade / Brause", "Soda Pop"],
+        ["SOĞUK İÇECEKLER", "Meyveli Soda", "45", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Fruit Sparkling Water", "Frucht-Mineralwasser", "Fruit Sparkling Water"],
+        ["SOĞUK İÇECEKLER", "Sade Soda", "35", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Plain Sparkling Water", "Mineralwasser", "Plain Sparkling Water"],
+        ["SOĞUK İÇECEKLER", "Su", "25", "EVET", "COLD DRINKS", "KALTGETRÄNKE", "COLD DRINKS", "Water", "Wasser", "Water"],
+        ["TATLILAR", "Sütlaç", "120", "EVET", "DESSERTS", "DESSERTS", "DESSERTS", "Rice Pudding", "Milchreis", "Rice Pudding"],
+        ["TATLILAR", "Dondurma (Top)", "-", "TUKENDI", "DESSERTS", "DESSERTS", "DESSERTS", "Ice Cream (Scoop)", "Eis (Kugel)", "Ice Cream (Scoop)"]
+      ];
+
+      const RIGHT_COLUMN_CATEGORIES = [
+        "SANDVİÇLER",
+        "MEZELER",
+        "SICAK İÇECEKLER",
+        "SOĞUK İÇECEKLER",
+        "TATLILAR"
+      ];
+
+      let allCategoriesMap = new Map();
+      let activeCategory = "TÜMÜ";
+      let currentLang = "tr";
+      let searchQuery = "";
+      const selections = new Map();
+
+      function parseCSV(text) {
+        const rows = [];
+        let currentRow = [];
+        let currentCell = "";
+        let insideQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const nextChar = text[i + 1];
+
+          if (char === '"' && insideQuotes && nextChar === '"') {
+            currentCell += '"';
+            i++;
+          } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+          } else if (char === "," && !insideQuotes) {
+            currentRow.push(currentCell.trim());
+            currentCell = "";
+          } else if ((char === "\n" || (char === "\r" && nextChar === "\n")) && !insideQuotes) {
+            if (char === "\r") i++;
+            currentRow.push(currentCell.trim());
+            if (currentRow.some(cell => cell !== "")) {
+              rows.push(currentRow);
+            }
+            currentRow = [];
+            currentCell = "";
+          } else {
+            currentCell += char;
+          }
+        }
+
+        if (currentCell !== "" || currentRow.length > 0) {
+          currentRow.push(currentCell.trim());
+          if (currentRow.some(cell => cell !== "")) {
+            rows.push(currentRow);
+          }
+        }
+        return rows;
+      }
+
+      function pickTranslated(trVal, translations) {
+        if (currentLang === "tr") return trVal;
+        const val = translations && translations[currentLang];
+        return val && String(val).trim() !== "" ? String(val).trim() : trVal;
+      }
+
+      function parseNumericPrice(rawPrice) {
+        if (!rawPrice || rawPrice === "-") return null;
+        const cleaned = String(rawPrice).replace(/₺/g, "").replace(",", ".").trim();
+        const num = parseFloat(cleaned);
+        return Number.isNaN(num) ? null : num;
+      }
+
+      function formatPrice(rawPrice) {
+        if (!rawPrice || rawPrice === "-") return "-";
+        const cleaned = String(rawPrice).replace(/₺/g, "").trim();
+        return cleaned + " ₺";
+      }
+
+      function updateLangUI() {
+        const t = UI_TEXT[currentLang] || UI_TEXT.tr;
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = "ltr";
+
+        document.getElementById("sub-header").textContent = t.subHeader;
+        document.getElementById("search-input").placeholder = t.searchPlaceholder;
+        document.getElementById("footer-note").textContent = t.footerNote;
+        document.getElementById("clear-btn").textContent = t.clear;
+
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.lang === currentLang);
+        });
+
+        renderFilterBar();
+        renderMenu();
+        renderSummary();
+      }
+
+      function createCategoryCard(trCategoryName, groupObj) {
+        const t = UI_TEXT[currentLang] || UI_TEXT.tr;
+        const card = document.createElement("div");
+        card.className = "category-card";
+
+        const header = document.createElement("div");
+        header.className = "category-header";
+        header.innerHTML = `<span>${pickTranslated(trCategoryName, groupObj.catTrans)}</span><span>${t.priceCol}</span>`;
+        card.appendChild(header);
+
+        groupObj.items.forEach(item => {
+          const key = `${trCategoryName}__${item.urun}`;
+          const qty = selections.has(key) ? selections.get(key).qty : 0;
+          const priceNum = parseNumericPrice(item.fiyat);
+          const canAdd = !item.soldOut && priceNum !== null;
+
+          const row = document.createElement("div");
+          row.className = "item-row" + (item.soldOut ? " sold-out" : "");
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "item-info";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "item-name";
+          nameSpan.textContent = pickTranslated(item.urun, item.trans);
+          infoDiv.appendChild(nameSpan);
+
+          if (item.soldOut) {
+            const badge = document.createElement("span");
+            badge.className = "sold-out-badge";
+            badge.textContent = t.soldOut;
+            infoDiv.appendChild(badge);
+          }
+
+          const rightDiv = document.createElement("div");
+          rightDiv.className = "item-right";
+
+          const priceSpan = document.createElement("span");
+          priceSpan.className = "item-price";
+          priceSpan.textContent = formatPrice(item.fiyat);
+          rightDiv.appendChild(priceSpan);
+
+          const controlsDiv = document.createElement("div");
+          controlsDiv.className = "qty-controls";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "qty-btn";
+          minusBtn.textContent = "-";
+          minusBtn.disabled = qty <= 0;
+          minusBtn.addEventListener("click", () => {
+            if (qty > 1) {
+              selections.set(key, { name: item.urun, price: priceNum, qty: qty - 1 });
+            } else {
+              selections.delete(key);
+            }
+            renderMenu();
+            renderSummary();
+          });
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "qty-val";
+          qtySpan.textContent = String(qty);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "qty-btn";
+          plusBtn.textContent = "+";
+          plusBtn.disabled = !canAdd;
+          plusBtn.addEventListener("click", () => {
+            selections.set(key, { name: item.urun, price: priceNum, qty: qty + 1 });
+            renderMenu();
+            renderSummary();
+          });
+
+          controlsDiv.appendChild(minusBtn);
+          controlsDiv.appendChild(qtySpan);
+          controlsDiv.appendChild(plusBtn);
+          rightDiv.appendChild(controlsDiv);
+
+          row.appendChild(infoDiv);
+          row.appendChild(rightDiv);
+          card.appendChild(row);
+        });
+
+        return card;
+      }
+
+      function renderFilterBar() {
+        const t = UI_TEXT[currentLang] || UI_TEXT.tr;
+        const filterBar = document.getElementById("filter-bar");
+        filterBar.innerHTML = "";
+
+        const categories = ["TÜMÜ", ...Array.from(allCategoriesMap.keys())];
+
+        categories.forEach(trCat => {
+          const groupObj = allCategoriesMap.get(trCat);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-btn" + (activeCategory === trCat ? " active" : "");
+          btn.textContent = trCat === "TÜMÜ" ? t.all : pickTranslated(trCat, groupObj && groupObj.catTrans);
+          btn.addEventListener("click", () => {
+            activeCategory = trCat;
+            renderFilterBar();
+            renderMenu();
+          });
+          filterBar.appendChild(btn);
+        });
+      }
+
+      function matchesSearch(trCategory, groupObj, item) {
+        const q = searchQuery.trim().toLocaleLowerCase("tr-TR");
+        if (!q) return true;
+        const fields = [
+          item.urun,
+          trCategory,
+          pickTranslated(item.urun, item.trans),
+          pickTranslated(trCategory, groupObj && groupObj.catTrans),
+          item.trans && item.trans.en,
+          item.trans && item.trans.de,
+          item.trans && item.trans.ar
+        ];
+        return fields.some(f => f && String(f).toLocaleLowerCase("tr-TR").includes(q));
+      }
+
+      function renderMenu() {
+        const t = UI_TEXT[currentLang] || UI_TEXT.tr;
+        const statusEl = document.getElementById("status");
+        const gridEl = document.getElementById("menu-grid");
+        const leftCol = document.getElementById("col-left");
+        const rightCol = document.getElementById("col-right");
+
+        leftCol.innerHTML = "";
+        rightCol.innerHTML = "";
+
+        const filteredEntries = [];
+        allCategoriesMap.forEach((groupObj, trCat) => {
+          if (activeCategory !== "TÜMÜ" && activeCategory !== trCat) return;
+          const matchedItems = groupObj.items.filter(it => matchesSearch(trCat, groupObj, it));
+          if (matchedItems.length > 0) {
+            filteredEntries.push([trCat, { ...groupObj, items: matchedItems }]);
+          }
+        });
+
+        if (filteredEntries.length === 0) {
+          gridEl.style.display = "none";
+          statusEl.textContent = t.noResults;
+          statusEl.style.display = "block";
+          return;
+        }
+
+        statusEl.style.display = "none";
+        gridEl.style.display = "grid";
+
+        if (activeCategory !== "TÜMÜ" || filteredEntries.length === 1) {
+          gridEl.classList.add("single-view");
+          rightCol.style.display = "none";
+          filteredEntries.forEach(([trCat, groupObj]) => {
+            leftCol.appendChild(createCategoryCard(trCat, groupObj));
+          });
+        } else {
+          gridEl.classList.remove("single-view");
+          rightCol.style.display = "flex";
+          filteredEntries.forEach(([trCat, groupObj]) => {
+            const card = createCategoryCard(trCat, groupObj);
+            const upperCat = trCat.toLocaleUpperCase("tr-TR");
+            if (RIGHT_COLUMN_CATEGORIES.includes(upperCat)) {
+              rightCol.appendChild(card);
+            } else {
+              leftCol.appendChild(card);
+            }
+          });
+        }
+      }
+
+      function renderSummary() {
+        const t = UI_TEXT[currentLang] || UI_TEXT.tr;
+        const bar = document.getElementById("summary-bar");
+        let totalCount = 0;
+        let totalAmount = 0;
+
+        selections.forEach(entry => {
+          totalCount += entry.qty;
+          totalAmount += entry.price * entry.qty;
+        });
+
+        if (totalCount > 0) {
+          document.getElementById("summary-label").textContent = `${t.selected} (${totalCount}):`;
+          document.getElementById("summary-total").textContent = `${totalAmount} ₺`;
+          bar.classList.add("visible");
+        } else {
+          bar.classList.remove("visible");
+        }
+      }
+
+      function buildMenuMapFromRows(rows) {
+        const grouped = new Map();
+        if (!rows || rows.length < 2) return grouped;
+
+        const headers = rows[0].map(h => String(h || "").trim().toLowerCase());
+        const idxKategori = headers.indexOf("kategori");
+        const idxUrun = headers.indexOf("urun");
+        const idxFiyat = headers.indexOf("fiyat");
+        const idxAktif = headers.indexOf("aktif");
+        const idxCatEn = headers.indexOf("kategori_en");
+        const idxCatDe = headers.indexOf("kategori_de");
+        const idxCatAr = headers.indexOf("kategori_ar");
+        const idxUrunEn = headers.indexOf("urun_en");
+        const idxUrunDe = headers.indexOf("urun_de");
+        const idxUrunAr = headers.indexOf("urun_ar");
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          const kategori = String(row[idxKategori !== -1 ? idxKategori : 0] || "").trim();
+          const urun = String(row[idxUrun !== -1 ? idxUrun : 1] || "").trim();
+          const fiyat = String(row[idxFiyat !== -1 ? idxFiyat : 2] || "").trim();
+          const aktifRaw = idxAktif !== -1 ? String(row[idxAktif] || "EVET").trim().toUpperCase() : "EVET";
+
+          if (!kategori || !urun) continue;
+          if (aktifRaw === "HAYIR" || aktifRaw === "FALSE" || aktifRaw === "0") continue;
+
+          const soldOut = aktifRaw === "TUKENDI" || aktifRaw === "TÜKENDİ";
+
+          const catTrans = {
+            en: idxCatEn !== -1 ? String(row[idxCatEn] || "").trim() : "",
+            de: idxCatDe !== -1 ? String(row[idxCatDe] || "").trim() : "",
+            ar: idxCatAr !== -1 ? String(row[idxCatAr] || "").trim() : ""
+          };
+
+          const trans = {
+            en: idxUrunEn !== -1 ? String(row[idxUrunEn] || "").trim() : "",
+            de: idxUrunDe !== -1 ? String(row[idxUrunDe] || "").trim() : "",
+            ar: idxUrunAr !== -1 ? String(row[idxUrunAr] || "").trim() : ""
+          };
+
+          if (!grouped.has(kategori)) {
+            grouped.set(kategori, { catTrans, items: [] });
+          }
+          grouped.get(kategori).items.push({ urun, fiyat, soldOut, trans });
+        }
+        return grouped;
+      }
+
+      async function initMenu() {
+        allCategoriesMap = buildMenuMapFromRows(FALLBACK_ROWS);
+        renderFilterBar();
+        renderMenu();
+
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            currentLang = btn.dataset.lang;
+            updateLangUI();
+          });
+        });
+
+        const searchEl = document.getElementById("search-input");
+        if (searchEl) {
+          searchEl.addEventListener("input", e => {
+            searchQuery = e.target.value;
+            renderMenu();
+          });
+        }
+
+        const clearEl = document.getElementById("clear-btn");
+        if (clearEl) {
+          clearEl.addEventListener("click", () => {
+            selections.clear();
+            renderMenu();
+            renderSummary();
+          });
+        }
+
+        try {
+          const sep = CSV_URL.includes("?") ? "&" : "?";
+          const response = await fetch(`${CSV_URL}${sep}t=${Date.now()}`);
+          if (!response.ok) return;
+          const csvText = await response.text();
+          const rows = parseCSV(csvText);
+          const mapFromCsv = buildMenuMapFromRows(rows);
+          if (mapFromCsv.size > 0) {
+            allCategoriesMap = mapFromCsv;
+            renderFilterBar();
+            renderMenu();
+            renderSummary();
+          }
+        } catch (err) {
+          // CSV'ye ulaşılamazsa varsayılan menü görünmeye devam eder
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initMenu);
+      } else {
+        initMenu();
+      }
+    })();
+  </script>
+</body>
+</html>
