@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METİN BÜFE — Dijital Menü / Digital Menu</title>
+
+  <!-- Load Tailwind CSS and typography -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Brand color palette and font configuration
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B2A4A',
+            navyDark: '#121D34',
+            crimson: '#B3262E',
+            crimsonDark: '#8E1C22',
+            gold: '#C89D54',
+            goldLight: '#E5C68B',
+            cream: '#FAF6EE',
+            creamCard: '#FFFDF9',
+            ink: '#1A202C',
+            muted: '#5A6577'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .category-chip.active {
+      background-color: #B3262E;
+      color: #FAF6EE;
+      border-color: #B3262E;
+    }
+
+    /* Hide scrollbar on horizontal category filter bar while keeping touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink min-h-screen flex flex-col selection:bg-gold/30 selection:text-navy">
+
+  <!-- Top Crimson Accent Strip -->
+  <div class="h-2 w-full bg-crimson"></div>
+
+  <!-- Header with Circular Cafe Emblem & TR/EN Toggle -->
+  <header class="bg-navy text-cream border-b-4 border-gold shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+        <!-- Brand & Emblem -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-cream p-1.5 border-2 border-gold shadow-md shrink-0 flex items-center justify-center">
+            <!-- Inline SVG Circular Cafe Emblem: Toasted Sandwich, Tulip Tea Glass & Wheat -->
+            <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Metin Büfe Amblemi">
+              <circle cx="60" cy="60" r="55" fill="#FAF6EE" stroke="#1B2A4A" stroke-width="2.5" />
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#C89D54" stroke-width="1.3" stroke-dasharray="2.5 2" />
+
+              <!-- Left Wheat Stalk -->
+              <path d="M23 85 C21 63, 26 42, 37 27" fill="none" stroke="#C89D54" stroke-width="2" stroke-linecap="round" />
+              <ellipse cx="25" cy="71" rx="4.6" ry="2.2" transform="rotate(-35 25 71)" fill="#C89D54" />
+              <ellipse cx="22" cy="61" rx="4.6" ry="2.2" transform="rotate(-45 22 61)" fill="#C89D54" />
+              <ellipse cx="24" cy="51" rx="4.6" ry="2.2" transform="rotate(-35 24 51)" fill="#C89D54" />
+              <ellipse cx="29" cy="42" rx="4.6" ry="2.2" transform="rotate(-25 29 42)" fill="#C89D54" />
+              <ellipse cx="34" cy="33" rx="4.6" ry="2.2" transform="rotate(-15 34 33)" fill="#C89D54" />
+
+              <!-- Right Wheat Stalk -->
+              <path d="M97 85 C99 63, 94 42, 83 27" fill="none" stroke="#C89D54" stroke-width="2" stroke-linecap="round" />
+              <ellipse cx="95" cy="71" rx="4.6" ry="2.2" transform="rotate(35 95 71)" fill="#C89D54" />
+              <ellipse cx="98" cy="61" rx="4.6" ry="2.2" transform="rotate(45 98 61)" fill="#C89D54" />
+              <ellipse cx="96" cy="51" rx="4.6" ry="2.2" transform="rotate(35 96 51)" fill="#C89D54" />
+              <ellipse cx="91" cy="42" rx="4.6" ry="2.2" transform="rotate(25 91 42)" fill="#C89D54" />
+              <ellipse cx="86" cy="33" rx="4.6" ry="2.2" transform="rotate(15 86 33)" fill="#C89D54" />
+
+              <!-- Toasted Sandwich -->
+              <polygon points="34,67 60,45 86,67" fill="#E5C68B" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="38,66 60,49 82,66" fill="#B3262E" opacity="0.85" />
+              <polygon points="34,73 60,52 86,73" fill="#C89D54" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round" />
+              <line x1="52" y1="55" x2="57" y2="60" stroke="#1B2A4A" stroke-width="1.3" stroke-linecap="round" />
+              <line x1="60" y1="52" x2="66" y2="58" stroke="#1B2A4A" stroke-width="1.3" stroke-linecap="round" />
+
+              <!-- Tulip Tea Glass -->
+              <ellipse cx="60" cy="96" rx="13.5" ry="2.6" fill="#C89D54" stroke="#1B2A4A" stroke-width="1.4" />
+              <path d="M53 77 C50 81, 50 85, 53 88 C55 90, 54 93, 52 95 L68 95 C66 93, 65 90, 67 88 C70 85, 70 81, 67 77 Z" fill="#B3262E" stroke="#1B2A4A" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M53 81 Q60 83 67 81" fill="none" stroke="#FAF6EE" stroke-width="1" opacity="0.85" />
+            </svg>
+          </div>
+
+          <div>
+            <p id="header-eyebrow" class="text-[11px] uppercase tracking-[0.22em] text-goldLight font-semibold">
+              Sıcak, Samimi ve Lezzetli
+            </p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-extrabold tracking-wide text-cream mt-0.5">
+              METİN BÜFE
+            </h1>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-cream/85 mt-1">
+              Tost, Sandviç, Ev Yemekleri, Kahvaltı, Meze &amp; İçecekler
+            </p>
+          </div>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="lang-btn"
+            type="button"
+            onclick="toggleLanguage()"
+            class="px-4 py-2.5 rounded-xl bg-gold hover:bg-goldLight text-navy font-bold text-xs sm:text-sm tracking-wider shadow transition active:scale-95 cursor-pointer"
+            aria-label="Dil değiştir / Toggle language"
+          >
+            <span id="lang-label">TR / EN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Category Navigation Bar -->
+  <nav class="sticky top-0 z-20 bg-cream/95 backdrop-blur border-b border-gold/35 shadow-2xs">
+    <div id="category-nav" class="no-scrollbar max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <!-- Category filter buttons rendered dynamically -->
+    </div>
+  </nav>
+
+  <!-- Main Menu Grid -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <div id="menu-sections" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <!-- Category cards rendered dynamically -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy text-cream border-t-4 border-gold mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 text-center">
+      <p id="footer-brand" class="font-serif text-base sm:text-lg font-bold tracking-wider text-goldLight">
+        METİN BÜFE
+      </p>
+      <p id="footer-vat" class="text-xs sm:text-sm text-cream/90 mt-1">
+        Sıcak, Samimi ve Lezzetli • Fiyatlarımıza KDV dahildir.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Subtle Notification Toast -->
+  <div
+    id="lang-toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-navy text-cream border border-gold px-4 py-2 rounded-xl shadow-lg text-xs sm:text-sm font-medium"
+    role="status"
+  ></div>
+
+  <script>
+    /**
+     * Complete Metin Büfe menu data with Turkish & English labels and exact prices.
+     * price: numeric TL value or null when unavailable ("-").
+     */
+    const MENU_CATEGORIES = [
+      {
+        id: 'tostlar',
+        tr: 'TOSTLAR',
+        en: 'TOASTS',
+        items: [
+          { tr: 'Kaşarlı', en: 'Cheddar Cheese Toast', price: 100 },
+          { tr: 'Sucuk Kaşar', en: 'Turkish Sausage & Cheese Toast', price: 150 },
+          { tr: 'Kavurma Kaşar', en: 'Braised Beef & Cheese Toast', price: 220 },
+          { tr: 'Beyaz Peynir Domates', en: 'Feta Cheese & Tomato Toast', price: 130 }
+        ]
+      },
+      {
+        id: 'soguk-sandvicler',
+        tr: 'SOĞUK SANDVİÇLER',
+        en: 'COLD SANDWICHES',
+        items: [
+          { tr: 'Beyaz Peynir Domates', en: 'Feta Cheese & Tomato Sandwich', price: 120 },
+          { tr: 'Kahvaltılık Sandviç', en: 'Breakfast Sandwich', price: 170 },
+          { tr: 'Kaşar Salam', en: 'Cheese & Salami Sandwich', price: 140 },
+          { tr: 'Kaşar', en: 'Cheese Sandwich', price: 100 }
+        ]
+      },
+      {
+        id: 'ana-yemekler',
+        tr: 'ANA YEMEKLER',
+        en: 'MAIN COURSES',
+        items: [
+          { tr: 'Günün Çorbası', en: 'Soup of the Day', price: 100 },
+          { tr: 'Günün Yemeği', en: 'Dish of the Day', price: 150 },
+          { tr: 'Pilav/Makarna', en: 'Rice Pilaf / Pasta', price: 100 }
+        ]
+      },
+      {
+        id: 'kahvalti',
+        tr: 'KAHVALTI',
+        en: 'BREAKFAST',
+        items: [
+          { tr: 'Kahvaltı Tabağı', en: 'Breakfast Plate', price: 300 },
+          { tr: 'Sade Yumurta', en: 'Fried Eggs', price: 150 },
+          { tr: 'Sucuklu Yumurta', en: 'Eggs with Turkish Sausage', price: 180 },
+          { tr: 'Peynirli Yumurta', en: 'Eggs with Cheese', price: 180 },
+          { tr: 'Kaşarlı Yumurta', en: 'Eggs with Cheddar Cheese', price: 180 },
+          { tr: 'Kavurmalı Yumurta', en: 'Eggs with Braised Beef', price: 230 },
+          { tr: 'Haşlanmış Yumurta', en: 'Boiled Egg', price: 25 },
+          { tr: 'Söğüş Tabağı', en: 'Fresh Greens & Tomato Plate', price: 50 },
+          { tr: 'Sade Omlet', en: 'Plain Omelette', price: 150 },
+          { tr: 'Sucuklu Omlet', en: 'Turkish Sausage Omelette', price: 200 },
+          { tr: 'Kaşarlı Omlet', en: 'Cheddar Cheese Omelette', price: 200 },
+          { tr: 'Peynirli Omlet', en: 'Cheese Omelette', price: 200 },
+          { tr: 'Kavurmalı Omlet', en: 'Braised Beef Omelette', price: 250 },
+          { tr: 'Muhlama', en: 'Muhlama (Cornmeal & Cheese)', price: 180 },
+          { tr: 'Açma/Poğaça/Simit', en: 'Açma / Poğaça / Simit', price: 35 }
+        ]
+      },
+      {
+        id: 'menemenler',
+        tr: 'MENEMENLER',
+        en: 'MENEMEN',
+        items: [
+          { tr: 'Sade', en: 'Plain Menemen', price: 160 },
+          { tr: 'Sucuklu', en: 'Menemen with Turkish Sausage', price: 200 },
+          { tr: 'Kaşarlı', en: 'Menemen with Cheddar Cheese', price: 200 },
+          { tr: 'Kavurmalı', en: 'Menemen with Braised Beef', price: 250 },
+          { tr: 'Karışık (Sucuk & Kaşar)', en: 'Mixed Menemen (Sausage & Cheese)', price: 250 }
+        ]
+      },
+      {
+        id: 'sandvicler',
+        tr: 'SANDVİÇLER',
+        en: 'SANDWICHES',
+        items: [
+          { tr: 'Ciğer', en: 'Liver Sandwich', price: 220 },
+          { tr: 'Tavuk', en: 'Chicken Sandwich', price: 160 },
+          { tr: 'Sosis', en: 'Sausage Sandwich', price: 160 },
+          { tr: 'Kızartma', en: 'Fried Vegetables Sandwich', price: 160 }
+        ]
+      },
+      {
+        id: 'mezeler',
+        tr: 'MEZELER',
+        en: 'MEZES & APPETIZERS',
+        items: [
+          { tr: 'Acı Ezme (100 Gr.)', en: 'Spicy Tomato & Pepper Paste (100g)', price: 60 },
+          { tr: 'Arnavut Ciğer (Porsiyon)', en: 'Albanian-Style Fried Liver (Portion)', price: 300 },
+          { tr: 'Havuç Tarator (100 Gr.)', en: 'Carrot & Yogurt Tarator (100g)', price: 60 },
+          { tr: 'Karışık Kızartma (Porsiyon)', en: 'Mixed Fried Vegetables (Portion)', price: 200 },
+          { tr: 'Kısır (Porsiyon)', en: 'Herbed Bulgur Salad (Portion)', price: 100 },
+          { tr: 'Makarna Salatası (Porsiyon)', en: 'Pasta Salad (Portion)', price: 100 },
+          { tr: 'Mercimek Köfte (Tane)', en: 'Red Lentil Patties (Each)', price: 30 },
+          { tr: 'Rus Salatası (100 Gr.)', en: 'Russian Salad (100g)', price: 60 },
+          { tr: 'Sarma (Porsiyon)', en: 'Stuffed Grape Leaves (Portion)', price: 200 },
+          { tr: 'Sarma Yarım P.', en: 'Stuffed Grape Leaves (Half Portion)', price: 100 },
+          { tr: 'Semizotu (Yoğurtlu / Sade) (100 Gr.)', en: 'Purslane Salad (Yogurt / Plain) (100g)', price: 60 },
+          { tr: 'Sosis Sote (Porsiyon)', en: 'Sautéed Sausage (Portion)', price: 200 },
+          { tr: 'Şalgamlı Kuskus Salatası', en: 'Turnip Juice Couscous Salad', price: 100 },
+          { tr: 'Tavuk Sote (Porsiyon)', en: 'Chicken Sauté (Portion)', price: 200 }
+        ]
+      },
+      {
+        id: 'sicak-icecekler',
+        tr: 'SICAK İÇECEKLER',
+        en: 'HOT DRINKS',
+        items: [
+          { tr: 'Çay', en: 'Turkish Tea', price: 30 },
+          { tr: 'Oralet', en: 'Oralet (Fruit Powder Drink)', price: 35 },
+          { tr: 'Türk Kahvesi', en: 'Turkish Coffee', price: 90 },
+          { tr: 'Filtre Kahve', en: 'Filter Coffee', price: 100 },
+          { tr: 'Americano', en: 'Americano', price: 100 },
+          { tr: 'Espresso', en: 'Espresso', price: 100 },
+          { tr: 'Latte', en: 'Latte', price: 100 },
+          { tr: 'Sıcak Çikolata', en: 'Hot Chocolate', price: 100 },
+          { tr: 'Sahlep', en: 'Sahlep (Hot Orchid Milk)', price: 100 },
+          { tr: 'Bitki Çayı', en: 'Herbal Tea', price: 150 },
+          { tr: 'Nescafe', en: 'Instant Coffee (Nescafe)', price: 60 }
+        ]
+      },
+      {
+        id: 'soguk-icecekler',
+        tr: 'SOĞUK İÇECEKLER',
+        en: 'COLD DRINKS',
+        items: [
+          { tr: 'Büyük Ayran', en: 'Large Ayran (Yogurt Drink)', price: 45 },
+          { tr: 'Şişe Ayran', en: 'Bottled Ayran', price: 60 },
+          { tr: 'Ice Tea', en: 'Iced Tea', price: 70 },
+          { tr: 'Kola', en: 'Cola', price: 70 },
+          { tr: 'Limonata', en: 'Lemonade', price: 70 },
+          { tr: 'Meyve Suyu', en: 'Fruit Juice', price: 70 },
+          { tr: 'Gazoz', en: 'Turkish Sweet Soda (Gazoz)', price: 60 },
+          { tr: 'Meyveli Soda', en: 'Fruit Sparkling Water', price: 45 },
+          { tr: 'Sade Soda', en: 'Plain Sparkling Water', price: 35 },
+          { tr: 'Su', en: 'Water', price: 25 }
+        ]
+      },
+      {
+        id: 'tatlilar',
+        tr: 'TATLILAR',
+        en: 'DESSERTS',
+        items: [
+          { tr: 'Sütlaç', en: 'Rice Pudding (Sütlaç)', price: 120 },
+          { tr: 'Dondurma (Top)', en: 'Ice Cream (Scoop)', price: null }
+        ]
+      }
+    ];
+
+    let currentLang = 'tr';
+    let selectedCategory = 'all';
+
+    // Format price value cleanly
+    function formatPrice(price) {
+      if (price === null || price === undefined || price === '') {
+        return '-';
+      }
+      return `${price} TL`;
+    }
+
+    // Show temporary toast message without blocking UI
+    function showToast(text) {
+      const toast = document.getElementById('lang-toast');
+      if (!toast) return;
+      toast.textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2000);
+    }
+
+    // Update header and footer texts for active language
+    function updateChromeTexts() {
+      const isTr = currentLang === 'tr';
+      document.documentElement.lang = isTr ? 'tr' : 'en';
+
+      document.getElementById('header-eyebrow').textContent = isTr
+        ? 'Sıcak, Samimi ve Lezzetli'
+        : 'Warm, Friendly & Delicious';
+
+      document.getElementById('header-subtitle').textContent = isTr
+        ? 'Tost, Sandviç, Ev Yemekleri, Kahvaltı, Meze & İçecekler'
+        : 'Toasts, Sandwiches, Homestyle Dishes, Breakfast, Mezes & Drinks';
+
+      document.getElementById('lang-label').textContent = isTr ? 'TR / EN' : 'EN / TR';
+
+      document.getElementById('footer-vat').textContent = isTr
+        ? 'Sıcak, Samimi ve Lezzetli • Fiyatlarımıza KDV dahildir.'
+        : 'Warm, Friendly & Delicious • Prices include VAT.';
+    }
+
+    // Render sticky category filter chips
+    function renderCategoryChips() {
+      const nav = document.getElementById('category-nav');
+      if (!nav) return;
+      nav.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      const isAllActive = selectedCategory === 'all';
+      allBtn.className = `category-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+        isAllActive
+          ? 'active bg-crimson text-cream border-crimson'
+          : 'bg-creamCard text-navy border-gold/50 hover:border-crimson'
+      }`;
+      allBtn.textContent = currentLang === 'tr' ? 'Tümü' : 'All';
+      allBtn.addEventListener('click', () => {
+        selectedCategory = 'all';
+        renderApp();
+      });
+      nav.appendChild(allBtn);
+
+      MENU_CATEGORIES.forEach((category) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = selectedCategory === category.id;
+        btn.className = `category-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+          isActive
+            ? 'active bg-crimson text-cream border-crimson'
+            : 'bg-creamCard text-navy border-gold/50 hover:border-crimson'
+        }`;
+        btn.textContent = currentLang === 'tr' ? category.tr : category.en;
+        btn.addEventListener('click', () => {
+          selectedCategory = category.id;
+          renderApp();
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    // Render menu categories and items
+    function renderMenuGrid() {
+      const container = document.getElementById('menu-sections');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const list =
+        selectedCategory === 'all'
+          ? MENU_CATEGORIES
+          : MENU_CATEGORIES.filter((cat) => cat.id === selectedCategory);
+
+      container.className =
+        list.length === 1
+          ? 'grid grid-cols-1 gap-6 items-start'
+          : 'grid grid-cols-1 md:grid-cols-2 gap-6 items-start';
+
+      list.forEach((category) => {
+        const card = document.createElement('section');
+        card.className =
+          'bg-creamCard rounded-2xl border border-gold/55 shadow-sm overflow-hidden';
+
+        // Category Header
+        const header = document.createElement('div');
+        header.className =
+          'bg-navy text-cream px-4 py-3 border-b-2 border-gold flex items-center justify-between';
+
+        const heading = document.createElement('h2');
+        heading.className =
+          'font-serif text-base sm:text-lg font-bold tracking-wider text-goldLight';
+        heading.textContent = currentLang === 'tr' ? category.tr : category.en;
+
+        const badge = document.createElement('span');
+        badge.className =
+          'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-crimson text-cream';
+        badge.textContent = `${category.items.length}`;
+
+        header.appendChild(heading);
+        header.appendChild(badge);
+        card.appendChild(header);
+
+        // Item Rows
+        const ul = document.createElement('ul');
+        ul.className = 'divide-y divide-gold/20';
+
+        category.items.forEach((item) => {
+          const li = document.createElement('li');
+          li.className =
+            'px-4 py-3 flex items-center justify-between gap-3 hover:bg-cream/80 transition';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'text-sm sm:text-[15px] font-medium text-ink leading-snug';
+          nameSpan.textContent = currentLang === 'tr' ? item.tr : item.en;
+
+          const priceSpan = document.createElement('span');
+          const formatted = formatPrice(item.price);
+          const isUnavailable = formatted === '-';
+          priceSpan.className = `text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg ${
+            isUnavailable
+              ? 'text-muted bg-ink/5 border border-ink/15'
+              : 'text-navy bg-gold/15 border border-gold/50'
+          }`;
+          priceSpan.textContent = formatted;
+
+          li.appendChild(nameSpan);
+          li.appendChild(priceSpan);
+          ul.appendChild(li);
+        });
+
+        card.appendChild(ul);
+        container.appendChild(card);
+      });
+    }
+
+    // Full re-render
+    function renderApp() {
+      updateChromeTexts();
+      renderCategoryChips();
+      renderMenuGrid();
+    }
+
+    // Switch between Turkish and English
+    function toggleLanguage() {
+      currentLang = currentLang === 'tr' ? 'en' : 'tr';
+      renderApp();
+      showToast(currentLang === 'tr' ? 'Dil: Türkçe' : 'Language: English');
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
